@@ -167,7 +167,7 @@ export default function TermDatesPage() {
               <h3 className="text-xl font-heading font-bold mb-3 text-rainbow-orange">Term-Time Only Attendance</h3>
               <p className="text-muted-foreground">
                 For parents choosing term-time only attendance, please note that fees are calculated based on 38 weeks per year. 
-                You will not be charged for holiday periods between terms, but payment is required for half-term breaks.
+                You will not be charged for holiday periods between terms. 
               </p>
             </div>
             
