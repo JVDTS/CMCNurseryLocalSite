@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { Image, Calendar, MapPin, Search } from 'lucide-react';
+import { Image, Calendar, MapPin, Search, ArrowLeft } from 'lucide-react';
 import NavBar from '@/components/NavBar';
 import Footer from '@/components/Footer';
 import {
@@ -14,13 +14,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { fadeUp, staggerContainer, childFadeIn } from '@/lib/animations';
 
 // Types for gallery images from server
@@ -40,6 +33,28 @@ interface NurseryLocation {
 }
 
 
+// Full class names so Tailwind can detect them
+const NURSERY_THEMES: Record<string, { card: string; title: string; link: string; heading: string }> = {
+  hayes: {
+    card: 'bg-sky-50 border-t-8 border-sky-500',
+    title: 'text-sky-700',
+    link: 'text-sky-600',
+    heading: 'text-sky-700 border-sky-500',
+  },
+  uxbridge: {
+    card: 'bg-emerald-50 border-t-8 border-emerald-500',
+    title: 'text-emerald-700',
+    link: 'text-emerald-600',
+    heading: 'text-emerald-700 border-emerald-500',
+  },
+  hounslow: {
+    card: 'bg-orange-50 border-t-8 border-orange-500',
+    title: 'text-orange-700',
+    link: 'text-orange-600',
+    heading: 'text-orange-700 border-orange-500',
+  },
+};
+
 export default function GalleryPage() {
   const [ref, inView] = useInView({
     triggerOnce: true,
@@ -48,77 +63,63 @@ export default function GalleryPage() {
 
   const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [locationFilter, setLocationFilter] = useState<string>('all');
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const imagesPerPage = 9;
+  // Key of the nursery whose photos are open; null shows the nursery list
+  const [activeNursery, setActiveNursery] = useState<string | null>(null);
 
   // Fetch nursery locations
   const { data: nurseries = [] } = useQuery<NurseryLocation[]>({
     queryKey: ['/api/nurseries'],
   });
 
-  // Use individual queries for each nursery to get gallery images
   const hayesQuery = useQuery<{ images: GalleryImage[] }>({
     queryKey: ['/api/nurseries/hayes/gallery'],
-    enabled: locationFilter === 'all' || locationFilter === 'hayes',
   });
 
   const uxbridgeQuery = useQuery<{ images: GalleryImage[] }>({
     queryKey: ['/api/nurseries/uxbridge/gallery'],
-    enabled: locationFilter === 'all' || locationFilter === 'uxbridge',
   });
 
   const hounslowQuery = useQuery<{ images: GalleryImage[] }>({
     queryKey: ['/api/nurseries/hounslow/gallery'],
-    enabled: locationFilter === 'all' || locationFilter === 'hounslow',
   });
 
-  // Combine all gallery images
-  const allImages = [
-    ...(hayesQuery.data?.images || []),
-    ...(uxbridgeQuery.data?.images || []),
-    ...(hounslowQuery.data?.images || []),
-  ];
+  const groups = [
+    { key: 'hayes', name: 'Hayes', query: hayesQuery },
+    { key: 'uxbridge', name: 'Uxbridge', query: uxbridgeQuery },
+    { key: 'hounslow', name: 'Hounslow', query: hounslowQuery },
+  ].map((group) => ({
+    key: group.key,
+    name: group.name,
+    theme: NURSERY_THEMES[group.key],
+    isLoading: group.query.isLoading,
+    // Most recent first
+    images: [...(group.query.data?.images || [])].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    ),
+  }));
 
+  const activeGroup = groups.find((group) => group.key === activeNursery) || null;
 
-  // Filter images based on search term and location
-  const filteredImages = allImages.filter((image) => {
-    const matchesSearch = 
-      searchTerm === '' || 
-      image.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (image.description && image.description.toLowerCase().includes(searchTerm.toLowerCase()));
-    if (locationFilter === 'all') return matchesSearch;
-    // Find the nursery that matches the image's nurseryId
-    const nursery = nurseries.find(n => n.id === image.nurseryId);
-    return matchesSearch && nursery?.location.toLowerCase() === locationFilter.toLowerCase();
+  const visibleImages = (activeGroup?.images || []).filter((image) => {
+    const term = searchTerm.toLowerCase();
+    return (
+      term === '' ||
+      image.title.toLowerCase().includes(term) ||
+      (image.description && image.description.toLowerCase().includes(term))
+    );
   });
 
-  // Sort images by most recent first
-  const sortedImages = [...filteredImages].sort((a, b) => {
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  });
-
-  // Pagination logic
-  const totalPages = Math.ceil(sortedImages.length / imagesPerPage);
-  const paginatedImages = sortedImages.slice(
-    (currentPage - 1) * imagesPerPage,
-    currentPage * imagesPerPage
-  );
-
-  // Reset to first page when filters/search change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, locationFilter]);
+  const openNursery = (key: string | null) => {
+    setSearchTerm('');
+    setActiveNursery(key);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Function to get nursery name from nurseryId
   const getNurseryName = (nurseryId: number) => {
     const nursery = nurseries.find(n => n.id === nurseryId);
     return nursery ? nursery.name : 'Unknown Nursery';
   };
-
-  // Loading state for all queries
-  const isLoading = hayesQuery.isLoading || uxbridgeQuery.isLoading || hounslowQuery.isLoading;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -150,75 +151,98 @@ export default function GalleryPage() {
           </div>
         </motion.section>
         
-        {/* Gallery Filter Section */}
-        <section className="py-8 border-b">
-          <div className="container mx-auto px-4">
-            <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-              <div className="relative w-full md:w-96">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search gallery..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              
-              <div className="w-full md:w-64">
-                <Select 
-                  value={locationFilter} 
-                  onValueChange={setLocationFilter}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Filter by location" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Locations</SelectItem>
-                    <SelectItem value="hayes">Hayes</SelectItem>
-                    <SelectItem value="uxbridge">Uxbridge</SelectItem>
-                    <SelectItem value="hounslow">Hounslow</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-        </section>
-        
         {/* Gallery Content */}
         <section className="py-12">
           <div className="container mx-auto px-4">
             <motion.div
               ref={ref}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
               variants={staggerContainer}
               initial="hidden"
               animate={inView ? "visible" : "hidden"}
             >
-              {isLoading ? (
-                // Loading state
-                Array.from({ length: 6 }).map((_, index) => (
-                  <motion.div 
-                    key={`skeleton-${index}`} 
-                    variants={childFadeIn}
-                    className="bg-muted rounded-lg overflow-hidden h-[300px] animate-pulse"
-                  />
-                ))
-              ) : sortedImages.length === 0 ? (
-                // Empty state
-                <div className="col-span-full py-16 text-center">
-                  <div className="mb-4 mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-                    <Image className="w-8 h-8 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-xl font-medium">No gallery images found</h3>
-                  <p className="text-muted-foreground mt-2">
-                    {searchTerm || locationFilter !== 'all' 
-                      ? "Try changing your search or filter settings."
-                      : "Check back soon as we update our gallery with new images."}
-                  </p>
+              {!activeGroup ? (
+                // Nursery groups
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  {groups.map((group) => (
+                    <motion.button
+                      type="button"
+                      key={group.key}
+                      variants={childFadeIn}
+                      onClick={() => openNursery(group.key)}
+                      className={`group text-left rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${group.theme.card}`}
+                    >
+                      <div className={`relative aspect-[4/3] overflow-hidden bg-muted ${group.isLoading ? 'animate-pulse' : ''}`}>
+                        {group.images[0] ? (
+                          <img
+                            src={group.images[0].imageUrl}
+                            alt={`${group.name} nursery`}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Image className="w-10 h-10 text-muted-foreground" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-5 flex items-center justify-between">
+                        <div>
+                          <h2 className={`font-heading font-bold text-2xl ${group.theme.title}`}>{group.name}</h2>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {group.isLoading
+                              ? 'Loading...'
+                              : `${group.images.length} ${group.images.length === 1 ? 'photo' : 'photos'}`}
+                          </p>
+                        </div>
+                        <span className={`font-medium text-sm ${group.theme.link}`}>View photos &rarr;</span>
+                      </div>
+                    </motion.button>
+                  ))}
                 </div>
               ) : (
-                // Gallery grid with pagination
-                paginatedImages.map((image) => (
+                // Photos for the selected nursery
+                <div>
+                  <Button variant="ghost" className="mb-4 -ml-3" onClick={() => openNursery(null)}>
+                    <ArrowLeft className="h-4 w-4 mr-2" />
+                    All nurseries
+                  </Button>
+                  <div className={`flex flex-col md:flex-row gap-4 justify-between md:items-center mb-8 pb-4 border-b-4 ${activeGroup.theme.heading}`}>
+                    <h2 className="text-2xl md:text-3xl font-heading font-bold">
+                      {activeGroup.name}
+                    </h2>
+                    <div className="relative w-full md:w-96">
+                      <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        placeholder={`Search ${activeGroup.name} photos...`}
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+                  {activeGroup.isLoading ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {Array.from({ length: 6 }).map((_, index) => (
+                        <div
+                          key={`skeleton-${index}`}
+                          className="bg-muted rounded-lg overflow-hidden h-[300px] animate-pulse"
+                        />
+                      ))}
+                    </div>
+                  ) : visibleImages.length === 0 ? (
+                    <div className="py-16 text-center">
+                      <div className="mb-4 mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                        <Image className="w-8 h-8 text-muted-foreground" />
+                      </div>
+                      <h3 className="text-xl font-medium">No gallery images found</h3>
+                      <p className="text-muted-foreground mt-2">
+                        {searchTerm
+                          ? "Try changing your search."
+                          : "Check back soon as we update our gallery with new images."}
+                      </p>
+                    </div>
+                  ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {visibleImages.map((image) => (
                   <motion.div 
                     key={image.id} 
                     variants={childFadeIn}
@@ -261,41 +285,11 @@ export default function GalleryPage() {
                       </div>
                     </div>
                   </motion.div>
-                ))
+                ))}
+                </div>
+                  )}
+                </div>
               )}
-            {/* Pagination controls */}
-            {totalPages > 1 && (
-              <div className="col-span-full flex justify-center mt-8">
-                <nav className="inline-flex items-center gap-2" aria-label="Pagination">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={currentPage === 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  >
-                    Previous
-                  </Button>
-                  {Array.from({ length: totalPages }).map((_, idx) => (
-                    <Button
-                      key={idx + 1}
-                      size="sm"
-                      variant={currentPage === idx + 1 ? "default" : "outline"}
-                      onClick={() => setCurrentPage(idx + 1)}
-                    >
-                      {idx + 1}
-                    </Button>
-                  ))}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={currentPage === totalPages}
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  >
-                    Next
-                  </Button>
-                </nav>
-              </div>
-            )}
             </motion.div>
           </div>
         </section>
