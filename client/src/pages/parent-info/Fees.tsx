@@ -146,54 +146,6 @@ export default function FeesPage() {
         <motion.div variants={fadeUp}>
           <h2 className="text-2xl font-heading font-bold bg-clip-text text-transparent bg-gradient-to-r from-rainbow-orange via-rainbow-yellow to-rainbow-green mb-4">Payment Information</h2>
           
-          <div className="bg-white shadow-md rounded-lg p-6 border border-rainbow-orange/20 mb-6">
-            <h3 className="text-xl font-heading font-bold mb-3 text-rainbow-orange">Bank Details (Hayes and Uxbridge Only)</h3>
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <p className="font-medium">Account Name:</p>
-                <p className="text-muted-foreground">The Kingsborough Centre</p>
-              </div>
-              <div>
-                <p className="font-medium">Bank Name:</p>
-                <p className="text-muted-foreground">Barclays Bank</p>
-              </div>
-              <div>
-                <p className="font-medium">Bank Address:</p>
-                <p className="text-muted-foreground">142 High Street Uxbridge, UB8 2JX</p>
-              </div>
-              <div>
-                <p className="font-medium">Account Number:</p>
-                <p className="text-muted-foreground">60792977</p>
-              </div>
-              <div>
-                <p className="font-medium">Sort Code:</p>
-                <p className="text-muted-foreground">20-89-16</p>
-              </div>
-            </div>
-          </div>
-          
-          <div className="bg-white shadow-md rounded-lg p-6 border border-rainbow-green/20 mb-6">
-            <h3 className="text-xl font-heading font-bold mb-3 text-rainbow-green">Bank Details (Hounslow Only)</h3>
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <p className="font-medium">Account Name:</p>
-                <p className="text-muted-foreground">The Kingsborough Centre</p>
-              </div>
-              <div>
-                <p className="font-medium">Bank Name:</p>
-                <p className="text-muted-foreground">HSBC</p>
-              </div>
-              <div>
-                <p className="font-medium">Sort Code:</p>
-                <p className="text-muted-foreground">40-45-08</p>
-              </div>
-              <div>
-                <p className="font-medium">Account Number:</p>
-                <p className="text-muted-foreground">52696649</p>
-              </div>
-            </div>
-          </div>
-
           <div className="bg-white shadow-md rounded-lg p-6 border border-rainbow-yellow/20">
             <h3 className="text-xl font-heading font-bold mb-3 text-rainbow-yellow">Terms & Conditions</h3>
             <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
