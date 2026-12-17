@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import ScrollToTop from "@/components/ScrollToTop";
 import Home from "@/pages/Home";
 import SeoManager from "@/components/SeoManager";
+import AnalyticsTracker from "@/components/AnalyticsTracker";
 
 // Main pages
 import AboutPage from "@/pages/About";
@@ -102,6 +103,7 @@ function App() {
           <div className="min-h-screen overflow-x-hidden relative w-full">
             <SeoManager />
             <ScrollToTop />
+            <AnalyticsTracker />
             <PageTransition>
               <Router />
             </PageTransition>

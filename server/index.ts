@@ -26,7 +26,7 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://www.google.com/recaptcha/",       "https://www.gstatic.com/recaptcha/", "https://www.googletagmanager.com"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.remixicon.com", ],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       imgSrc: [
@@ -35,10 +35,20 @@ app.use(helmet({
         "https://images.unsplash.com",
         "blob:",
         "https://cmc-nursery-content.s3.amazonaws.com",
+        "https://www.google-analytics.com",
+        "https://www.googletagmanager.com",
         `https://${process.env.AZURE_STORAGE_ACCOUNT_NAME}.blob.core.windows.net`
       ],
       mediaSrc: ["'self'"],
-      connectSrc: ["'self'", "https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"],
+      connectSrc: [
+        "'self'",
+        "https://www.google.com/recaptcha/",
+        "https://www.gstatic.com/recaptcha/",
+        "https://www.google-analytics.com",
+        "https://*.google-analytics.com",
+        "https://*.analytics.google.com",
+        "https://www.googletagmanager.com"
+      ],
       frameSrc: ["'self'", "https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"],
     },
   },
