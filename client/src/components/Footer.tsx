@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Mail, Phone, Clock, Facebook, Instagram } from "lucide-react";
+import { openCookieSettings } from "@/lib/cookieConsent";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -115,7 +116,8 @@ export default function Footer() {
           <div className="flex space-x-4">
             <Link href="/parent-info/policies" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</Link>
             <Link href="/parent-info/policies" className="text-gray-400 hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/parent-info/policies" className="text-gray-400 hover:text-white transition-colors">Cookie Policy</Link>
+            <Link href="/parent-info/policies#cookie-policy" className="text-gray-400 hover:text-white transition-colors">Cookie Policy</Link>
+            <button type="button" onClick={openCookieSettings} className="text-gray-400 hover:text-white transition-colors">Cookie Settings</button>
           </div>
         </div>
       </div>

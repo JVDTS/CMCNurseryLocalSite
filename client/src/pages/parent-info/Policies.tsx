@@ -3,6 +3,7 @@ import { FileText, Shield, HeartPulse, UserPlus, FileCheck, MessageCircle, Downl
 import ParentInfoLayout from "@/components/ParentInfoLayout";
 import { fadeUp, staggerContainer, childFadeIn } from "@/lib/animations";
 import { Button } from "@/components/ui/button";
+import { openCookieSettings } from "@/lib/cookieConsent";
 
 export default function PoliciesPage() {
   const policyCategories = [
@@ -234,6 +235,23 @@ export default function PoliciesPage() {
                 </Button>
               </a>
             </div>
+          </div>
+
+          <div id="cookie-policy" className="mt-6 bg-white shadow-md rounded-lg p-6 border border-primary/10 scroll-mt-24">
+            <h3 className="text-xl font-heading font-bold mb-3">Cookie Policy</h3>
+            <p className="mb-3">
+              Our website uses a small number of cookies. Essential cookies keep the website and its secure areas working
+              (for example, keeping staff signed in to the admin area) and do not require consent.
+            </p>
+            <p className="mb-3">
+              With your permission, we also use Google Analytics cookies (such as <code>_ga</code>) to collect anonymous
+              information about how visitors use the site, including the pages viewed and how visitors arrived. We use this
+              only to improve our website, and it is not used to identify you or for advertising.
+            </p>
+            <p className="mb-4">
+              Analytics cookies are off unless you choose to accept them. You can change your choice at any time.
+            </p>
+            <Button variant="outline" onClick={openCookieSettings}>Change Cookie Settings</Button>
           </div>
         </motion.div>
       </motion.div>

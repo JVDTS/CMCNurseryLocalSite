@@ -8,6 +8,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import Home from "@/pages/Home";
 import SeoManager from "@/components/SeoManager";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
+import CookieBanner from "@/components/CookieBanner";
 
 // Main pages
 import AboutPage from "@/pages/About";
@@ -108,6 +109,7 @@ function App() {
               <Router />
             </PageTransition>
             <Toaster />
+            <CookieBanner />
           </div>
         </NurserySelectorProvider>
       </AuthProvider>
